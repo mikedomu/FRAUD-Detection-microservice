@@ -1,0 +1,20 @@
+services:
+  python-ml:
+    build: ./python-ml
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  java-api:
+    build: ./java-api
+    ports:
+      - "8080:8080"
+    environment:
+      - PYTHON_ML_URL=http://python-ml:8001
+    depends_on:
+      python-ml:
+        condition: service_healthy
