@@ -9,6 +9,20 @@
 
 # Mobile Tools for Java (J2ME)
 .mtj.tmp/
+# OS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Java/Maven
+.mvn/
+mvnw
+mvnw.cm
+
+# Git
+.gitattributes
 
 # Package Files #
 *.jar
