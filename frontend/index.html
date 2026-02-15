@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fraud Detection System</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Outfit", sans-serif;
+        background: #06080f;
+        color: #c8cdd8;
+        min-height: 100vh;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 9999;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 40px 24px;
+      }
+
+      .header {
+        margin-bottom: 40px;
+      }
+      .header h1 {
+        font-size: 36px;
+        font-weight: 800;
+        color: #f0f2f7;
+        letter-spacing: -1px;
+        line-height: 1.1;
+      }
+      .header h1 span {
+        color: #636eff;
+      }
+      .header .subtitle {
+        color: #5a6178;
+        margin-top: 8px;
+        font-size: 15px;
+        font-weight: 300;
+        letter-spacing: 0.3px;
+      }
+
+      /* Stats */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .stat-card {
+        background: linear-gradient(135deg, #0e1120 0%, #121728 100%);
+        border-radius: 14px;
+        padding: 20px;
+        border: 1px solid #1a1f35;
+        position: relative;
+        overflow: hidden;
+      }
+      .stat-card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+      }
+      .stat-card.total::after {
+        background: linear-gradient(90deg, #636eff, transparent);
+      }
+      .stat-card.approved::after {
+        background: linear-gradient(90deg, #22c583, transparent);
+      }
+      .stat-card.blocked::after {
+        background: linear-gradient(90deg, #ff4467, transparent);
+      }
+      .stat-card.rate::after {
+        background: linear-gradient(90deg, #f5a623, transparent);
+      }
+      .stat-card .label {
+        font-size: 11px;
+        color: #4a5068;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 600;
+      }
+      .stat-card .value {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 30px;
+        font-weight: 600;
+        margin-top: 6px;
+      }
+      .stat-card.total .value {
+        color: #636eff;
+      }
+      .stat-card.approved .value {
+        color: #22c583;
+      }
+      .stat-card.blocked .value {
+        color: #ff4467;
+      }
+      .stat-card.rate .value {
+        color: #f5a623;
+      }
+
+      /* Main Grid */
+      .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      /* Panel */
+      .panel {
+        background: linear-gradient(160deg, #0e1120 0%, #10152a 100%);
+        border-radius: 14px;
+        padding: 24px;
+        border: 1px solid #1a1f35;
+      }
+      .panel h2 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #e8eaf0;
+        margin-bottom: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* JSON Input */
+      .json-textarea {
+        width: 100%;
+        height: 280px;
+        padding: 16px;
+        background: #080b14;
+        border: 1px solid #1a1f35;
+        border-radius: 10px;
+        color: #a6f4a2;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12.5px;
+        line-height: 1.6;
+        resize: none;
+        transition: border-color 0.3s;
+      }
+      .json-textarea:focus {
+        outline: none;
+        border-color: #636eff;
+        box-shadow: 0 0 0 3px rgba(99, 110, 255, 0.1);
+      }
+
+      /* Buttons */
+      .btn-row {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .btn {
+        padding: 11px 20px;
+        border-radius: 10px;
+        border: none;
+        font-family: "Outfit", sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s;
+        letter-spacing: 0.3px;
+      }
+      .btn-primary {
+        background: #636eff;
+        color: white;
+        box-shadow: 0 4px 20px rgba(99, 110, 255, 0.25);
+      }
+      .btn-primary:hover {
+        background: #4f5cff;
+        transform: translateY(-1px);
+      }
+      .btn-danger {
+        background: linear-gradient(135deg, #ff4467, #cc1144);
+        color: white;
+      }
+      .btn-danger:hover {
+        transform: translateY(-1px);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: #5a6178;
+        border: 1px solid #1a1f35;
+      }
+      .btn-ghost:hover {
+        background: #121728;
+        color: #c8cdd8;
+      }
+
+      /* Model Comparison */
+      .model-comparison {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .model-card {
+        background: #080b14;
+        border-radius: 12px;
+        padding: 18px;
+        border: 1px solid #1a1f35;
+        transition: border-color 0.3s;
+      }
+      .model-card.xgb {
+        border-left: 3px solid #636eff;
+      }
+      .model-card.nn {
+        border-left: 3px solid #a855f7;
+      }
+      .model-card .model-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .model-card .model-name {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .model-card.xgb .model-name {
+        color: #636eff;
+      }
+      .model-card.nn .model-name {
+        color: #a855f7;
+      }
+      .model-verdict {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+      .model-verdict.safe {
+        background: #0a1f18;
+        color: #22c583;
+      }
+      .model-verdict.fraud {
+        background: #1f0a10;
+        color: #ff4467;
+      }
+
+      .model-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .model-stat {
+        background: #0c1018;
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+      .model-stat .stat-label {
+        font-size: 10px;
+        color: #4a5068;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 2px;
+      }
+      .model-stat .stat-value {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 18px;
+        font-weight: 600;
+        color: #e8eaf0;
+      }
+
+      /* Probability Bar */
+      .prob-bar-container {
+        margin-top: 12px;
+      }
+      .prob-bar-label {
+        font-size: 10px;
+        color: #4a5068;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+      }
+      .prob-bar-bg {
+        width: 100%;
+        height: 8px;
+        background: #1a1f35;
+        border-radius: 4px;
+        overflow: hidden;
+        position: relative;
+      }
+      .prob-bar-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.6s ease;
+      }
+      .prob-bar-fill.low {
+        background: linear-gradient(90deg, #22c583, #34d399);
+      }
+      .prob-bar-fill.medium {
+        background: linear-gradient(90deg, #f5a623, #fbbf24);
+      }
+      .prob-bar-fill.high {
+        background: linear-gradient(90deg, #ff4467, #ef4444);
+      }
+      .prob-bar-threshold {
+        position: absolute;
+        top: -4px;
+        width: 2px;
+        height: 16px;
+        background: #e8eaf0;
+        border-radius: 1px;
+      }
+
+      /* Overall Result */
+      .overall-result {
+        padding: 14px 18px;
+        border-radius: 10px;
+        margin-top: 14px;
+        font-weight: 600;
+        font-size: 14px;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        animation: slideIn 0.3s ease;
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .overall-result.approved {
+        background: #0a1f18;
+        border: 1px solid #155a3c;
+        color: #22c583;
+        display: flex;
+      }
+      .overall-result.blocked {
+        background: #1f0a10;
+        border: 1px solid #5a1525;
+        color: #ff4467;
+        display: flex;
+      }
+      .overall-result.error {
+        background: #1f170a;
+        border: 1px solid #5a3c15;
+        color: #f5a623;
+        display: flex;
+      }
+
+      .waiting-state {
+        text-align: center;
+        color: #2a3050;
+        padding: 60px 20px;
+        font-size: 14px;
+      }
+      .waiting-state .icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+      }
+
+      /* History */
+      .history-panel {
+        background: linear-gradient(160deg, #0e1120 0%, #10152a 100%);
+        border-radius: 14px;
+        padding: 24px;
+        border: 1px solid #1a1f35;
+      }
+      .history-panel h2 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #e8eaf0;
+        margin-bottom: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        text-align: left;
+        padding: 10px 14px;
+        font-size: 10px;
+        color: #4a5068;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 600;
+        border-bottom: 1px solid #1a1f35;
+      }
+      td {
+        padding: 12px 14px;
+        font-size: 12.5px;
+        border-bottom: 1px solid #0e1120;
+        font-family: "JetBrains Mono", monospace;
+      }
+      tr {
+        transition: background 0.15s;
+      }
+      tr:hover {
+        background: #121728;
+      }
+      .badge {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        font-family: "Outfit", sans-serif;
+        letter-spacing: 0.5px;
+      }
+      .badge.approved {
+        background: #0a1f18;
+        color: #22c583;
+      }
+      .badge.blocked {
+        background: #1f0a10;
+        color: #ff4467;
+      }
+      .badge.error {
+        background: #1f170a;
+        color: #f5a623;
+      }
+      .empty-state {
+        text-align: center;
+        color: #2a3050;
+        padding: 48px;
+        font-family: "Outfit", sans-serif;
+        font-size: 14px;
+      }
+
+      .footer {
+        text-align: center;
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid #1a1f35;
+        color: #2a3050;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+      }
+      .footer span {
+        color: #636eff;
+      }
+
+      @media (max-width: 768px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Fraud <span>Detection</span> System</h1>
+        <p class="subtitle">
+          Real-time transaction analysis &middot; XGBoost vs Neural Network
+          comparison &middot; Java + Python microservices
+        </p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-card total">
+          <div class="label">Total Checked</div>
+          <div class="value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card approved">
+          <div class="label">Approved</div>
+          <div class="value" id="stat-approved">0</div>
+        </div>
+        <div class="stat-card blocked">
+          <div class="label">Blocked</div>
+          <div class="value" id="stat-blocked">0</div>
+        </div>
+        <div class="stat-card rate">
+          <div class="label">Fraud Rate</div>
+          <div class="value" id="stat-rate">0%</div>
+        </div>
+      </div>
+
+      <!-- Main -->
+      <div class="main-grid">
+        <!-- Left: Input -->
+        <div class="panel">
+          <h2>Check Transaction</h2>
+          <textarea class="json-textarea" id="json-input">
+{
+  "amount": 149.99,
+  "v1": -1.35, "v2": 1.19, "v3": 0.73,
+  "v4": 0.0, "v5": 0.0, "v6": 0.0, "v7": 0.0,
+  "v8": 0.0, "v9": 0.0, "v10": 0.0, "v11": 0.0,
+  "v12": 0.0, "v13": 0.0, "v14": 0.0, "v15": 0.0,
+  "v16": 0.0, "v17": 0.0, "v18": 0.0, "v19": 0.0,
+  "v20": 0.0, "v21": 0.0, "v22": 0.0, "v23": 0.0,
+  "v24": 0.0, "v25": 0.0, "v26": 0.0, "v27": 0.0,
+  "v28": 0.0
+}</textarea
+          >
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="checkTransaction()">
+              &#9654; Check Transaction
+            </button>
+            <button class="btn btn-danger" onclick="checkFraudTransaction()">
+              &#9888; Test Fraud Transaction
+            </button>
+            <button class="btn btn-ghost" onclick="randomTransaction()">
+              &#8635; Random Transaction
+            </button>
+          </div>
+          <div class="overall-result" id="overall-result"></div>
+        </div>
+
+        <!-- Right: Model Comparison -->
+        <div class="panel">
+          <h2>Model Comparison</h2>
+          <div id="model-results">
+            <div class="waiting-state">
+              <div class="icon">🔍</div>
+              <p>Submit a transaction to see<br />how both models compare</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="history-panel">
+        <h2>Transaction History</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Amount</th>
+              <th>XGBoost</th>
+              <th>Neural Net</th>
+              <th>Decision</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr>
+              <td colspan="6" class="empty-state">
+                No transactions checked yet
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer">
+        Fraud Detection Microservice &middot; <span>Java</span> +
+        <span>Python</span> + <span>Docker</span> &middot; XGBoost &amp; Deep
+        Neural Network
+      </div>
+    </div>
+
+    <script>
+      const API = "http://localhost:8080/api";
+
+      function getProbClass(prob) {
+        if (prob < 0.3) return "low";
+        if (prob < 0.7) return "medium";
+        return "high";
+      }
+
+      function renderModelCard(name, colorClass, data) {
+        if (!data) return "";
+        const prob = data.probability || 0;
+        const thresh = data.threshold_used || 0.5;
+        const isFraud = data.fraud;
+        const probPct = (prob * 100).toFixed(1);
+        const threshPct = (thresh * 100).toFixed(1);
+
+        return `
+                <div class="model-card ${colorClass}">
+                    <div class="model-header">
+                        <div class="model-name">${name}</div>
+                        <div class="model-verdict ${isFraud ? "fraud" : "safe"}">${isFraud ? "🚫 FRAUD" : "✅ SAFE"}</div>
+                    </div>
+                    <div class="model-stats">
+                        <div class="model-stat">
+                            <div class="stat-label">Probability</div>
+                            <div class="stat-value">${probPct}%</div>
+                        </div>
+                        <div class="model-stat">
+                            <div class="stat-label">Threshold</div>
+                            <div class="stat-value">${threshPct}%</div>
+                        </div>
+                    </div>
+                    <div class="prob-bar-container">
+                        <div class="prob-bar-label">Fraud probability vs threshold</div>
+                        <div class="prob-bar-bg">
+                            <div class="prob-bar-fill ${getProbClass(prob)}" style="width: ${Math.max(prob * 100, 1)}%"></div>
+                            <div class="prob-bar-threshold" style="left: ${thresh * 100}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+      }
+
+      function showResults(result) {
+        const container = document.getElementById("model-results");
+        container.innerHTML = `
+                <div class="model-comparison">
+                    ${renderModelCard("XGBoost", "xgb", result.xgboost)}
+                    ${renderModelCard("Neural Network", "nn", result.neural_network)}
+                </div>
+            `;
+
+        const el = document.getElementById("overall-result");
+        const status = result.status || "ERROR";
+        const cls =
+          status === "APPROVED"
+            ? "approved"
+            : status === "BLOCKED"
+              ? "blocked"
+              : "error";
+        const icon =
+          status === "APPROVED" ? "✅" : status === "BLOCKED" ? "🚫" : "⚠️";
+        el.className = "overall-result " + cls;
+        el.innerHTML = `${icon} Transaction ${status}`;
+      }
+
+      async function checkTransaction() {
+        try {
+          const data = JSON.parse(document.getElementById("json-input").value);
+          const res = await fetch(API + "/transaction", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          const result = await res.json();
+          showResults(result);
+          loadStats();
+          loadHistory();
+        } catch (e) {
+          const el = document.getElementById("overall-result");
+          if (e instanceof SyntaxError) {
+            el.className = "overall-result error";
+            el.innerHTML = "⚠️ Invalid JSON format";
+          } else {
+            el.className = "overall-result error";
+            el.innerHTML = "⚠️ Cannot connect to API";
+          }
+        }
+      }
+
+      async function checkFraudTransaction() {
+        const fraudJson = {
+          amount: 2125.87,
+          v1: -2.31,
+          v2: 2.76,
+          v3: -3.55,
+          v4: 2.46,
+          v5: -1.43,
+          v6: -1.01,
+          v7: -3.21,
+          v8: 1.12,
+          v9: -2.45,
+          v10: -5.05,
+          v11: 3.76,
+          v12: -7.21,
+          v13: 1.33,
+          v14: -8.67,
+          v15: 0.27,
+          v16: -6.43,
+          v17: -7.89,
+          v18: -2.56,
+          v19: 1.89,
+          v20: 0.65,
+          v21: 0.87,
+          v22: -0.45,
+          v23: -0.12,
+          v24: -0.67,
+          v25: 0.34,
+          v26: -0.56,
+          v27: -0.78,
+          v28: -0.23,
+        };
+        document.getElementById("json-input").value = JSON.stringify(
+          fraudJson,
+          null,
+          2,
+        );
+        checkTransaction();
+      }
+
+      async function randomTransaction() {
+        const data = { amount: Math.round(Math.random() * 5000 * 100) / 100 };
+        for (let i = 1; i <= 28; i++) {
+          data["v" + i] = Math.round((Math.random() * 6 - 3) * 100) / 100;
+        }
+        document.getElementById("json-input").value = JSON.stringify(
+          data,
+          null,
+          2,
+        );
+        checkTransaction();
+      }
+
+      async function loadStats() {
+        try {
+          const res = await fetch(API + "/stats");
+          const stats = await res.json();
+          document.getElementById("stat-total").textContent = stats.total;
+          document.getElementById("stat-approved").textContent = stats.approved;
+          document.getElementById("stat-blocked").textContent = stats.frauds;
+          document.getElementById("stat-rate").textContent =
+            stats.fraudRate + "%";
+        } catch (e) {}
+      }
+
+      async function loadHistory() {
+        try {
+          const res = await fetch(API + "/transactions");
+          const transactions = await res.json();
+          const tbody = document.getElementById("history-body");
+          if (transactions.length === 0) {
+            tbody.innerHTML =
+              '<tr><td colspan="6" class="empty-state">No transactions checked yet</td></tr>';
+            return;
+          }
+          tbody.innerHTML = transactions
+            .map((t) => {
+              const cls =
+                t.status === "APPROVED"
+                  ? "approved"
+                  : t.status === "BLOCKED"
+                    ? "blocked"
+                    : "error";
+              const xgbProb = t.xgboost
+                ? (t.xgboost.probability * 100).toFixed(1) + "%"
+                : "—";
+              const nnProb = t.neural_network
+                ? (t.neural_network.probability * 100).toFixed(1) + "%"
+                : "—";
+              const time = t.timestamp ? t.timestamp.substring(11, 19) : "—";
+              return `<tr>
+                        <td>#${t.id}</td>
+                        <td>$${Number(t.amount).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
+                        <td>${xgbProb}</td>
+                        <td>${nnProb}</td>
+                        <td><span class="badge ${cls}">${t.status}</span></td>
+                        <td>${time}</td>
+                    </tr>`;
+            })
+            .join("");
+        } catch (e) {}
+      }
+
+      loadStats();
+      loadHistory();
+    </script>
+  </body>
+</html>

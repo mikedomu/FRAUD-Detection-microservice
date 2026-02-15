@@ -14,12 +14,22 @@
 
 # Python
 __pycache__/
+.pytest_cache/
 *.pyc
 
 # Java/Maven
 .mvn/
 mvnw
 mvnw.cm
+target/
+
+#Docker
+docker-compose.override.yml
+
+# Models
+python-ml/
+*.pkl
+*.keras
 
 # Git
 .gitattributes

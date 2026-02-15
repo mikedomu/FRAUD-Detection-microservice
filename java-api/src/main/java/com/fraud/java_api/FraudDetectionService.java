@@ -19,7 +19,6 @@ public class FraudDetectionService {
     }
 
     public Map<String, Object> checkFraud(TransactionRequest request) {
-        // Buduj payload dla Pythona
         Map<String, Object> payload = new HashMap<>();
         payload.put("amount", request.getAmount());
         payload.put("v1", request.getV1());
@@ -51,7 +50,6 @@ public class FraudDetectionService {
         payload.put("v27", request.getV27());
         payload.put("v28", request.getV28());
 
-        // Wyślij do Pythona
         Map<String, Object> mlResponse = restTemplate.postForObject(
                 pythonServiceUrl + "/predict",
                 payload,

@@ -22,15 +22,25 @@ def test_predict_not_fraud():
     response = client.post("/predict", json=data)
     assert response.status_code == 200
     result = response.json()
-    assert "fraud" in result
-    assert "probability" in result
-    assert isinstance(result["fraud"], bool)
-    assert 0.0 <= result["probability"] <= 1.0
+    
+    # Testy dla XGBoost
+    assert "xgboost" in result
+    assert "fraud" in result["xgboost"]
+    assert "probability" in result["xgboost"]
+    assert isinstance(result["xgboost"]["fraud"], bool)
+    assert 0.0 <= result["xgboost"]["probability"] <= 1.0
+
+    # Testy dla Sieci Neuronowej
+    assert "neural_network" in result
+    assert "fraud" in result["neural_network"]
+    assert "probability" in result["neural_network"]
+    assert isinstance(result["neural_network"]["fraud"], bool)
+    assert 0.0 <= result["neural_network"]["probability"] <= 1.0
 
 def test_predict_missing_fields():
     data = {"amount": 100.0}
     response = client.post("/predict", json=data)
     assert response.status_code == 200
     result = response.json()
-    assert "fraud" in result
-    assert "probability" in result
+    assert "xgboost" in result
+    assert "neural_network" in result
