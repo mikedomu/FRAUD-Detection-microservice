@@ -1,40 +1,27 @@
 # Compiled class file
 *.class
-
 # Log file
 *.log
-
 # BlueJ files
 *.ctxt
-
 # Mobile Tools for Java (J2ME)
 .mtj.tmp/
 # OS
 .DS_Store
-
 # Python
 __pycache__/
 .pytest_cache/
 *.pyc
-
 # Java/Maven
-.mvn/
-mvnw
-mvnw.cm
 target/
-
-#Docker
+# Docker
 docker-compose.override.yml
-
-# Models
-python-ml/
+# Models & Data
 *.pkl
 *.keras
-
-# Git
-.gitattributes
-
-# Package Files #
+*.csv
+data/
+# Package Files
 *.jar
 *.war
 *.nar
@@ -42,11 +29,6 @@ python-ml/
 *.zip
 *.tar.gz
 *.rar
-*.DS_Store
-*.csv
-*.pkl
-
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+# virtual machine crash logs
 hs_err_pid*
 replay_pid*
