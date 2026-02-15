@@ -192,11 +192,3 @@ cd java-api
 
 # Then open frontend/index.html in your browser
 ```
-
-## What I'd improve
-
-- Add a database (PostgreSQL) instead of keeping transaction history in memory
-- Better error handling and input validation on the Java side
-- Train a better neural network — the current one has low precision compared to XGBoost
-- Add CI/CD pipeline
-- Kubernetes deployment instead of just Docker Compose
