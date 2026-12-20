@@ -29,7 +29,7 @@ cd FRAUD-Detection-microservice
 Before Docker will work, you need to generate the model files:
 
 1. Download `creditcard.csv` from [Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) and put it in `python-ml/data/`
-2. Run the `python-ml/save_model.ipynb` notebook (needs Python 3.10 with deps from `requirements.txt`)
+2. Run the `python-ml/save_model.ipynb` notebook (run `cd python-ml && uv sync` first; uv installs Python 3.10 and the deps from `pyproject.toml`)
 3. This creates `model.pkl`, `nn_model.keras`, `scaler.pkl`, `columns.pkl`, `thresholds.pkl` in `python-ml/`
 
 Then:
@@ -163,7 +163,8 @@ curl -X POST http://localhost:8080/api/transaction \
 │   ├── app.py                 # FastAPI with /predict and /health
 │   ├── save_model.ipynb       # trains both models
 │   ├── test_app.py            # 3 pytest tests
-│   ├── requirements.txt
+│   ├── pyproject.toml         # deps (managed by uv)
+│   ├── uv.lock
 │   └── Dockerfile
 ├── docker-compose.yml
 └── README.md
@@ -172,7 +173,7 @@ curl -X POST http://localhost:8080/api/transaction \
 ## Tests
 
 ```bash
-cd python-ml && pytest test_app.py -v    # 3 tests
+cd python-ml && uv run pytest test_app.py -v    # 3 tests
 cd java-api && ./mvnw clean test          # 3 tests
 ```
 
@@ -183,8 +184,8 @@ If you want to run the services separately:
 ```bash
 # Terminal 1 — Python
 cd python-ml
-pip install -r requirements.txt
-uvicorn app:app --port 8001
+uv sync
+uv run uvicorn app:app --port 8001
 
 # Terminal 2 — Java
 cd java-api
